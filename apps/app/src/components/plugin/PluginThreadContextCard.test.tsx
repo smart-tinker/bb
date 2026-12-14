@@ -208,6 +208,12 @@ afterEach(() => {
 });
 
 describe("resolveThreadContextCardLayout", () => {
+  it("keeps the card clear of wide and full-width transcripts", () => {
+    expect(resolveThreadContextCardLayout(1411, 1100)).toBe("banner");
+    expect(resolveThreadContextCardLayout(1412, 1100)).toBe("card");
+    expect(resolveThreadContextCardLayout(3440, null)).toBe("banner");
+  });
+
   it.each([
     [1600, "card"],
     [1072, "card"],

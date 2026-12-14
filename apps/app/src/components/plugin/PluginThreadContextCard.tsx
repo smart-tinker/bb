@@ -7,7 +7,8 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
-import { useAtom } from "jotai";
+import { chatWidthAtom, chatWidths } from "@/lib/chat-width";
+import { useAtom, useAtomValue } from "jotai";
 import type { ExperimentalThreadContextCardProps } from "@get-bb/plugin-sdk";
 import { Button } from "@bb/shared-ui/button";
 import { CHROME_SUBTLE_ICON_BUTTON_FOREGROUND_CLASS } from "@bb/shared-ui/chrome-style-tokens";
@@ -50,16 +51,14 @@ import { renderThreadContextCardMoreRow } from "./ThreadContextCardRow";
 
 export type ThreadContextCardLayout = "card" | "banner";
 
-const TRANSCRIPT_MAX_WIDTH_PX = 760;
 const CARD_WIDTH_PX = 288;
 const RESERVED_WIDTH_PX = CARD_WIDTH_PX + 24;
-const TRANSCRIPT_CENTERED_MIN_WIDTH_PX =
-  TRANSCRIPT_MAX_WIDTH_PX + 2 * RESERVED_WIDTH_PX;
 
 export function resolveThreadContextCardLayout(
   paneWidth: number,
+  maxWidth: number | null = chatWidths.standard.maxPx,
 ): ThreadContextCardLayout {
-  return paneWidth - RESERVED_WIDTH_PX >= TRANSCRIPT_MAX_WIDTH_PX
+  return maxWidth !== null && paneWidth - RESERVED_WIDTH_PX >= maxWidth
     ? "card"
     : "banner";
 }
@@ -214,8 +213,12 @@ export function useThreadContextCardTranscriptCenteredMinWidth():
   | undefined {
   const state = usePaneState();
   const [pinned] = useAtom(threadContextCardPinnedAtom);
-  return state !== null && state.layout === "card" && pinned
-    ? TRANSCRIPT_CENTERED_MIN_WIDTH_PX
+  const maxWidth = chatWidths[useAtomValue(chatWidthAtom)].maxPx;
+  return state !== null &&
+    state.layout === "card" &&
+    pinned &&
+    maxWidth !== null
+    ? maxWidth + 2 * RESERVED_WIDTH_PX
     : undefined;
 }
 
@@ -354,6 +357,7 @@ const EMPTY_CARD_FADE_CLASS =
 export function ThreadContextCard() {
   const state = usePaneState();
   const [pinned] = useAtom(threadContextCardPinnedAtom);
+  const maxWidth = chatWidths[useAtomValue(chatWidthAtom)].maxPx;
   const probeRef = useRef<HTMLSpanElement>(null);
   const setLayout = state?.setLayout;
 
@@ -362,10 +366,11 @@ export function ThreadContextCard() {
       "[data-scroll-overlay]",
     );
     if (!overlay || !setLayout) return;
-    const measure = () => resolveThreadContextCardLayout(overlay.clientWidth);
+    const measure = () =>
+      resolveThreadContextCardLayout(overlay.clientWidth, maxWidth);
     setLayout(measure());
     return observeSharedResize(overlay, { read: measure, write: setLayout });
-  }, [setLayout]);
+  }, [maxWidth, setLayout]);
 
   if (state === null) return null;
   return (

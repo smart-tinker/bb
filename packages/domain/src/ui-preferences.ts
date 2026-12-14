@@ -51,6 +51,8 @@ const sidebarHiddenGroupsSchema = z
   .max(UI_PREFERENCE_LIST_MAX_LENGTH)
   .transform((value) => [...new Set(value)]);
 
+export const chatWidthOptions = ["standard", "wide", "full"] as const;
+
 export const UI_PREFERENCE_KEYS = [
   "sidebar.organizationMode",
   "sidebar.threadGrouping.environment",
@@ -68,6 +70,7 @@ export const UI_PREFERENCE_KEYS = [
   "sidebar.threadListProvider",
   "sidebar.updates.providerCli",
   "sidebar.updates.skipped",
+  "thread.chatWidth",
   "composer.provider",
   "diff.provider",
   "sourceCode.provider",
@@ -188,6 +191,11 @@ export const uiPreferenceDefinitions = {
     uiPreferenceStringListSchema,
     [],
     "Updates skipped from the sidebar update button's card. The button stays hidden while every update it would show is in this list and reappears when a new one arrives; [] shows it again. Settings → Updates and bb updates still list skipped updates.",
+  ),
+  "thread.chatWidth": defineUiPreference(
+    z.enum(chatWidthOptions),
+    "standard",
+    "Maximum width of the thread transcript and composer.",
   ),
   "composer.provider": defineUiPreference(
     uiPreferenceStringSchema,

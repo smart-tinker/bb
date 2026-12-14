@@ -5,10 +5,12 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
 } from "react";
 import type { ExperimentalMessageActionSurface } from "@get-bb/plugin-sdk";
 import { MessageActionSurfaceProvider } from "@/lib/message-action-surface";
+import { useChatWidthLayout } from "@/lib/chat-width";
 import { nanoid } from "nanoid";
 import type { Environment } from "@bb/domain";
 import type {
@@ -582,6 +584,9 @@ export function ThreadScreen({
     threadId: thread.id,
   });
   const activeTurnDisplay = useProviderActiveTurnDisplay(thread.providerId);
+  const { width, style: chatWidthStyle } = useChatWidthLayout();
+  const railGutter =
+    width !== "standard" && "@min-[56rem]/page:w-[calc(100%-4rem)]";
   const transcriptCenteredMinWidth =
     useThreadContextCardTranscriptCenteredMinWidth();
   const pendingInteractionsQuery = useThreadPendingInteractions(thread.id);
@@ -754,6 +759,7 @@ export function ThreadScreen({
         <div
           data-thread-window=""
           className="flex h-full min-h-0 min-w-0 flex-col overflow-clip"
+          style={chatWidthStyle}
         >
           <TimelineViewportProvider
             key={thread.id}
@@ -766,8 +772,9 @@ export function ThreadScreen({
               scrollContentCenteredMinWidthPx={transcriptCenteredMinWidth}
               shellClassName="!mx-0 !mt-0 md:!mx-0 md:!mt-0"
               scrollAreaClassName="scroll-pt-4"
-              contentClassName="gap-2 pt-4"
-              footerClassName="chat-prompt-box"
+              maxWidthClassName="max-w-[var(--bb-chat-width)]"
+              contentClassName={cn("gap-2 pt-4", railGutter)}
+              footerClassName={cn("chat-prompt-box", railGutter)}
               footer={promptArea}
               scrollOverlay={
                 <>
@@ -790,6 +797,7 @@ export function ThreadScreen({
       return (
         <WithoutThreadContextCard>
           <ThreadScreenPanelShell
+            chatWidthStyle={chatWidthStyle}
             presentation={presentation}
             promptArea={promptArea}
             surface={surface}
@@ -813,11 +821,13 @@ export function ThreadScreen({
 }
 
 function ThreadScreenPanelShell({
+  chatWidthStyle,
   presentation,
   promptArea,
   surface,
   threadId,
 }: {
+  chatWidthStyle: CSSProperties;
   presentation: Extract<ThreadScreenPresentation, { kind: "panel" }>;
   promptArea: ReactNode;
   surface: ReactNode;
@@ -825,7 +835,7 @@ function ThreadScreenPanelShell({
 }) {
   const { layout, measure, tone } = presentation;
   const surfaceClassName = tone === "sidebar" ? "bg-sidebar" : "bg-background";
-  const pageWidthClassName = "max-w-[760px]";
+  const pageWidthClassName = "max-w-[var(--bb-chat-width)]";
   const footer = (
     <div className={cn("relative", surfaceClassName)}>
       <OverflowFade placement="above" tone={tone} />
@@ -844,6 +854,7 @@ function ThreadScreenPanelShell({
       <div
         key={threadId}
         data-thread-window=""
+        style={chatWidthStyle}
         data-surface-tone={tone}
         className={cn("flex min-w-0 flex-col", surfaceClassName)}
       >
@@ -863,6 +874,7 @@ function ThreadScreenPanelShell({
   return (
     <div
       data-thread-window=""
+      style={chatWidthStyle}
       data-surface-tone={tone}
       className="flex min-h-0 flex-1 flex-col"
     >

@@ -1,3 +1,4 @@
+import { useChatWidthLayout } from "@/lib/chat-width";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { OverflowFade } from "@bb/shared-ui/overflow-fade";
 import { observeSharedResize } from "@bb/shared-ui/lib/shared-resize-observer";
@@ -11,8 +12,9 @@ import {
 } from "./RootComposeMobileRecents";
 
 const COMPACT_HOME_CHROME_OFFSET_PX = 56;
-const COMPACT_HOME_COLUMN_CLASS = "mx-auto w-full max-w-[760px] px-4";
-const ROOT_COMPOSE_MAX_WIDTH_CLASS = "max-w-[760px]";
+const COMPACT_HOME_COLUMN_CLASS =
+  "mx-auto w-full max-w-[var(--bb-chat-width)] px-4";
+const ROOT_COMPOSE_MAX_WIDTH_CLASS = "max-w-[var(--bb-chat-width)]";
 const COMPACT_HOME_REST_VISIBLE_ROWS = 4.5;
 const COMPACT_HOME_REST_BAND_PX =
   COMPACT_HOME_REST_VISIBLE_ROWS * MOBILE_RECENT_ROW_HEIGHT_PX +
@@ -119,6 +121,7 @@ export function RootComposeHome({
   homepageSections,
   wideContentClassName,
 }: RootComposeHomeProps) {
+  const { style } = useChatWidthLayout();
   const {
     regionRef,
     composerRef,
@@ -137,7 +140,7 @@ export function RootComposeHome({
           ? "flex min-h-0 flex-1 flex-col"
           : "min-h-0 flex-1 overflow-y-auto"
       }
-      style={isCompact ? PAGE_SHELL_CONTENT_STYLE : undefined}
+      style={isCompact ? { ...PAGE_SHELL_CONTENT_STYLE, ...style } : style}
     >
       <div
         className={

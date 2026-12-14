@@ -155,6 +155,10 @@ export const SETTINGS_SEARCH_INDEX: Record<
         keywords: ["colors", "theme", "syntax highlighting", "custom"],
       },
       { title: "Favicon color", keywords: ["icon", "tab"] },
+      {
+        title: "Chat width",
+        keywords: ["conversation", "transcript", "wide", "full width"],
+      },
       { title: "Fade inactive splits", keywords: ["dim", "panes", "focus"] },
       {
         title: "Navigation",

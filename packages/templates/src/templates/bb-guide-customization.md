@@ -346,7 +346,11 @@ explicit bindings in the same update.
 
 Sidebar preferences
 
-`bb settings ui` reads and writes server-side sidebar preferences shared by
+Settings → Appearance → Chat width controls the maximum width of thread messages
+and the composer. Use `bb settings ui set thread.chatWidth wide` for 1100 px,
+`full` for the available pane width, or `standard` for the default 760 px.
+
+`bb settings ui` reads and writes server-side UI preferences shared by
 every window, device, and the CLI. The same registry stores which thread Info
 panel sections are collapsed (`infoPanel.collapsedSections`), whether a
 thread pane's thread context card stays pinned open (`threadContextCard.pinned`),

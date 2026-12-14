@@ -30,6 +30,23 @@ async function resetPreference(
 }
 
 describe("public ui preferences", () => {
+  it("persists chat width and restores the standard width on reset", async () => {
+    await withTestHarness(async (harness) => {
+      const key = "thread.chatWidth";
+      const result = await putPreference(harness, key, {
+        expectedRevision: 0,
+        value: "wide",
+      });
+      expect(result.status).toBe(200);
+      expect(await readJson(await listPreferences(harness))).toMatchObject({
+        preferences: { [key]: { value: "wide" } },
+      });
+      expect(await readJson(await resetPreference(harness, key))).toMatchObject(
+        { value: "standard" },
+      );
+    });
+  });
+
   it.each(["__automatic__", "__builtin__", "inbox/inbox"])(
     "keeps thread list selection %s, reading legacy built-in as the bundled plugin",
     async (previous) => {

@@ -2,7 +2,9 @@
 
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import type { ExperimentalMessageActionSurface } from "@get-bb/plugin-sdk";
-import { Provider } from "jotai";
+import { createStore, Provider } from "jotai";
+import type { UiPreferenceValue } from "@bb/domain";
+import { chatWidthAtom } from "@/lib/chat-width";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router-dom";
 import {
@@ -339,7 +341,12 @@ afterEach(() => {
   resetPluginSlotStoreForTest();
 });
 
-function renderSurface(surface: ThreadScreenSurface) {
+function renderSurface(
+  surface: ThreadScreenSurface,
+  width?: UiPreferenceValue<"thread.chatWidth">,
+) {
+  const store = createStore();
+  if (width !== undefined) store.set(chatWidthAtom, width);
   const hosts: SurfaceHosts = {
     openFilePreview: vi.fn((_intent: AppFilePreviewIntent) => true),
     sink: { current: null },
@@ -347,7 +354,7 @@ function renderSurface(surface: ThreadScreenSurface) {
   const { wrapper: Wrapper } = createQueryClientTestHarness();
   const view = render(
     <Wrapper>
-      <Provider>
+      <Provider store={store}>
         <MemoryRouter>{surface.render(hosts)}</MemoryRouter>
       </Provider>
     </Wrapper>,
@@ -393,40 +400,54 @@ describe.each(SURFACES)("ThreadScreen surface contract: $name", (surface) => {
   });
 });
 
-it("centers the contained side-chat transcript and composer like the main chat", async () => {
-  const main = renderSurface(SURFACES[0]!);
-  const side = renderSurface(SURFACES[2]!);
-  const mainRow = await findRow(main.container, "assistant_row");
-  const sideRow = await findRow(side.container, "assistant_row");
+it.each([
+  [undefined, "760px"],
+  ["wide", "1100px"],
+  ["full", "100%"],
+] as const)(
+  "aligns the transcript and composer at %s width",
+  async (width, expectedWidth) => {
+    const main = renderSurface(SURFACES[0]!, width);
+    const side = renderSurface(SURFACES[2]!, width);
+    const mainRow = await findRow(main.container, "assistant_row");
+    const sideRow = await findRow(side.container, "assistant_row");
 
-  const getColumnLayout = (content: Element) => {
-    const column = content.closest(".mx-auto.w-full, .max-w-none");
-    return {
-      centered: column?.classList.contains("mx-auto") ?? false,
-      width: [...(column?.classList ?? [])].find((name) =>
-        name.startsWith("max-w-"),
-      ),
-      gutters: [...(column?.classList ?? [])].filter((name) =>
-        /^!?px-/.test(name),
-      ),
+    const getColumnLayout = (content: Element) => {
+      const column = content.closest(".mx-auto.w-full, .max-w-none");
+      return {
+        centered: column?.classList.contains("mx-auto") ?? false,
+        width: [...(column?.classList ?? [])].find((name) =>
+          name.startsWith("max-w-"),
+        ),
+        gutters: [...(column?.classList ?? [])].filter((name) =>
+          /^!?px-/.test(name),
+        ),
+      };
     };
-  };
 
-  const mainTranscript = getColumnLayout(mainRow);
-  const mainComposer = getColumnLayout(
-    main.container.querySelector('[data-testid="prompt-area"]')!,
-  );
+    const mainTranscript = getColumnLayout(mainRow);
+    const mainComposer = getColumnLayout(
+      main.container.querySelector('[data-testid="prompt-area"]')!,
+    );
 
-  expect(mainTranscript).toEqual({
-    centered: true,
-    width: "max-w-[760px]",
-    gutters: ["px-4"],
-  });
-  expect(mainComposer).toEqual(mainTranscript);
-  expect({
-    transcript: getColumnLayout(sideRow),
-    composer: getColumnLayout(
-      side.container.querySelector('[data-testid="prompt-area"]')!,
-    ),
-  }).toEqual({ transcript: mainTranscript, composer: mainComposer });
-});
+    for (const view of [main, side]) {
+      expect(
+        view.container
+          .querySelector<HTMLElement>("[data-thread-window]")
+          ?.style.getPropertyValue("--bb-chat-width"),
+      ).toBe(expectedWidth);
+    }
+    expect(mainTranscript).toEqual({
+      centered: true,
+      width: "max-w-[var(--bb-chat-width)]",
+      gutters: ["px-4"],
+    });
+    expect(mainComposer).toEqual(mainTranscript);
+    expect({
+      transcript: getColumnLayout(sideRow),
+      composer: getColumnLayout(
+        side.container.querySelector('[data-testid="prompt-area"]')!,
+      ),
+    }).toEqual({ transcript: mainTranscript, composer: mainComposer });
+  },
+);

@@ -77,3 +77,12 @@ describe("palette hover preview", () => {
     expect(onAppearanceThemePreview).not.toHaveBeenCalledWith(null);
   });
 });
+
+it("applies a new chat width from Appearance", async () => {
+  renderSection();
+  const trigger = screen.getByRole("button", { name: "Chat width" });
+  expect(trigger.textContent).toBe("Standard");
+  fireEvent.pointerDown(trigger, { button: 0 });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Wide" }));
+  expect(trigger.textContent).toBe("Wide");
+});

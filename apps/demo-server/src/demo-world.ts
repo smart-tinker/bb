@@ -208,6 +208,7 @@ function createUiPreferences(): UiPreferenceEntries {
       "sidebar.updates.providerCli",
     ),
     "sidebar.updates.skipped": uiPreferenceEntry("sidebar.updates.skipped"),
+    "thread.chatWidth": uiPreferenceEntry("thread.chatWidth"),
     "composer.provider": uiPreferenceEntry("composer.provider"),
     "diff.provider": uiPreferenceEntry("diff.provider"),
     "sourceCode.provider": uiPreferenceEntry("sourceCode.provider"),

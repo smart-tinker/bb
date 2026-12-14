@@ -1,3 +1,4 @@
+import { useChatWidthLayout } from "@/lib/chat-width";
 import type { ReactNode } from "react";
 import { Skeleton } from "@bb/shared-ui/skeleton";
 import { cn } from "@bb/shared-ui/lib/utils";
@@ -20,15 +21,17 @@ export function ThreadChatLoadingBody({
   leadingContent: ReactNode;
   variant: "full" | "compact" | "timeline";
 }) {
+  const { style } = useChatWidthLayout();
   return (
     <div
+      style={style}
       role="status"
       aria-label="Loading conversation"
       className={cn(
         variant === "timeline"
           ? "px-2 pb-3 pt-3"
           : variant === "full"
-            ? "mx-auto w-full max-w-[760px] px-4 pb-3 pt-4"
+            ? "mx-auto w-full max-w-[var(--bb-chat-width)] px-4 pb-3 pt-4"
             : "px-2 pb-3 pt-4",
       )}
     >

@@ -9,6 +9,7 @@ import { Navigate, useLocation, matchPath } from "react-router-dom";
 import "@bb/shared-ui/icon-extended";
 import {
   builtInThemes,
+  chatWidthOptions,
   defaultAppSettings,
   defaultAppTheme,
   defaultExperiments,
@@ -57,6 +58,8 @@ import {
   FileOpenerChoicesSection,
   PluginSlotChoiceRows,
 } from "@/components/settings/PluginChoiceSettings";
+import { useAtom } from "jotai";
+import { chatWidthAtom, chatWidths } from "@/lib/chat-width";
 import { SplitDimmingSetting } from "@/components/settings/SplitDimmingSetting";
 import { useSettingsNavState } from "@/components/settings/settings-nav";
 import {
@@ -715,6 +718,8 @@ export function AppearanceSettingsSection({
   onThemePreferenceChange,
   themePreference,
 }: AppearanceSettingsSectionProps) {
+  const [chatWidth, setChatWidth] = useAtom(chatWidthAtom);
+  const maxPx = chatWidths[chatWidth].maxPx;
   const paletteSelectedRef = useRef(false);
   const previewPalette = (themeId: string | null) => {
     if (themeId === null && paletteSelectedRef.current) return;
@@ -864,6 +869,55 @@ export function AppearanceSettingsSection({
       </SettingsSection>
       <SettingsSection title="Interface">
         <div className="space-y-5">
+          <SettingsWithControl
+            label="Chat width"
+            description="Maximum width of messages and the composer."
+          >
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className={SETTINGS_DROPDOWN_TRIGGER_CLASS}
+                  aria-label="Chat width"
+                >
+                  {chatWidths[chatWidth].label}
+                  <Icon
+                    name="ChevronDown"
+                    className="size-3.5 text-muted-foreground"
+                  />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {chatWidthOptions.map((option) => (
+                  <DropdownMenuItem
+                    key={option}
+                    onSelect={() => setChatWidth(option)}
+                  >
+                    {chatWidths[option].label}
+                    {chatWidth === option && (
+                      <Icon name="Check" className="ml-auto size-3.5" />
+                    )}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </SettingsWithControl>
+          <div
+            aria-hidden="true"
+            className="rounded-md border bg-background p-2"
+          >
+            <div
+              className="mx-auto space-y-1"
+              style={{
+                width: maxPx === null ? "100%" : `${(100 * maxPx) / 1440}%`,
+              }}
+            >
+              <div className="h-1 w-3/4 rounded bg-muted-foreground/50" />
+              <div className="h-1 w-1/2 rounded bg-muted-foreground/50" />
+              <div className="h-3 rounded border" />
+            </div>
+          </div>
           <SplitDimmingSetting />
           <PluginSlotChoiceRows />
           <SidebarFooterSettings />
