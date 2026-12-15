@@ -1,5 +1,13 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from "@testing-library/react";
+import { useChatWidthAction } from "@/lib/chat-width";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defaultAppTheme } from "@bb/domain";
@@ -78,8 +86,9 @@ describe("palette hover preview", () => {
   });
 });
 
-it("applies a new chat width from Appearance", async () => {
+it("keeps the thread menu and Appearance in sync when either changes chat width", async () => {
   renderSection();
+  const { result } = renderHook(useChatWidthAction);
   const trigger = screen.getByRole("button", { name: "Chat width" });
   expect(trigger.textContent).toBe("Standard");
   fireEvent.pointerDown(trigger, { button: 0 });
@@ -92,8 +101,20 @@ it("applies a new chat width from Appearance", async () => {
   fireEvent.click(screen.getByRole("menuitemradio", { name: "Wide" }));
   expect(trigger.textContent).toBe("Wide");
   expect(trigger.getAttribute("aria-description")).toBe("Wide");
+  expect(
+    result.current.choices?.items
+      .filter((item) => item.selected)
+      .map((item) => item.id),
+  ).toEqual(["wide"]);
+  act(() => {
+    void result.current.run({ value: "full", requestRename: vi.fn() });
+  });
+  expect(trigger.textContent).toBe("Full width");
   fireEvent.pointerDown(trigger, { button: 0 });
   expect(
-    await screen.findByRole("menuitemradio", { name: "Wide", checked: true }),
+    await screen.findByRole("menuitemradio", {
+      name: "Full width",
+      checked: true,
+    }),
   ).not.toBeNull();
 });

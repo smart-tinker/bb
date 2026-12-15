@@ -27,6 +27,7 @@ import {
 import { useSystemProviderInfo } from "@/hooks/queries/system-provider-info-query";
 import { useImmediateRouteNavigate } from "@/components/ui/app-route-anchor";
 import { useAtom } from "jotai";
+import { useChatWidthAction } from "@/lib/chat-width";
 import { useDesktopBrowserReveal } from "@/lib/use-desktop-browser-reveal";
 import {
   type ThreadTimelineLinkHandler,
@@ -730,6 +731,7 @@ function ThreadDetailViewInternal(
     browserTabs,
     activateTab: handleActivateFileTab,
   });
+  const chatWidthAction = useChatWidthAction();
   const [storedConversationCollapsed, setStoredConversationCollapsed] = useAtom(
     getThreadConversationCollapsedAtom(threadId),
   );
@@ -1417,8 +1419,13 @@ function ThreadDetailViewInternal(
                 />
               </Button>
             )}
-            inline={
-              includeResponsiveActions
+            inline={[
+              {
+                key: "appearance/chat-width",
+                group: THREAD_HEADER_ACTIONS_GROUP,
+                action: chatWidthAction,
+              },
+              ...(includeResponsiveActions
                 ? [
                     ...responsiveWorkspaceActions,
                     ...headerActions.map(
@@ -1429,8 +1436,8 @@ function ThreadDetailViewInternal(
                       }),
                     ),
                   ]
-                : []
-            }
+                : []),
+            ]}
             requestRename={requestRename}
             onCloseAutoFocus={onCloseAutoFocus}
           />
