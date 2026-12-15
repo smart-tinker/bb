@@ -346,8 +346,9 @@ explicit bindings in the same update.
 
 Sidebar preferences
 
-Choose Chat width in the thread header’s … menu or in Settings → Appearance.
-Both controls set the maximum width of messages and the composer for all threads.
+Choose Chat width from the … menu in the thread header or sidebar, or from
+Settings → Appearance. This sets the maximum width of messages and the composer
+for all threads.
 Use `bb settings ui set thread.chatWidth wide` for 1100 px,
 `full` for the available pane width, or `standard` for the default 760 px.
 

@@ -10,12 +10,14 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react";
-import type {
-  PluginThreadActionsContextMenuProps,
-  PluginThreadActionsInlineItem,
-  PluginThreadActionsMenuProps,
-  PluginThreadActionsTriggerProps,
+import {
+  experimental_THREAD_ACTION_GROUPS,
+  type PluginThreadActionsContextMenuProps,
+  type PluginThreadActionsInlineItem,
+  type PluginThreadActionsMenuProps,
+  type PluginThreadActionsTriggerProps,
 } from "@get-bb/plugin-sdk";
+import { useChatWidthAction } from "@/lib/chat-width";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -42,7 +44,7 @@ const MENU_LABEL = "Thread actions";
 
 function ThreadActionsMenuItems({
   thread,
-  inline,
+  inline = [],
   requestRename,
   surface,
   isDrawer,
@@ -57,7 +59,19 @@ function ThreadActionsMenuItems({
   drawerStep: string | null;
   onDrawerStepChange: (key: string | null) => void;
 }) {
-  const groups = useThreadActionMenuGroups({ thread, inline, requestRename });
+  const chatWidthAction = useChatWidthAction();
+  const groups = useThreadActionMenuGroups({
+    thread,
+    requestRename,
+    inline: [
+      {
+        key: "appearance/chat-width",
+        group: experimental_THREAD_ACTION_GROUPS.settings,
+        action: chatWidthAction,
+      },
+      ...inline,
+    ],
+  });
   return (
     <ThreadActionMenuRows
       groups={groups}

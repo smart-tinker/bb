@@ -423,6 +423,7 @@ describe.each(SURFACES)("thread actions on the $name", (surface) => {
         "Regenerate title",
         "Move to section",
         "---",
+        "Chat width, Standard",
         "Customize actions",
         "---",
         "Archive",
@@ -441,6 +442,7 @@ describe.each(SURFACES)("thread actions on the $name", (surface) => {
         "Regenerate title",
         "Move to section",
         "---",
+        "Chat width, Standard",
         "Customize actions",
         "---",
         "Archive",
@@ -473,6 +475,7 @@ describe.each(SURFACES)("thread actions on the $name", (surface) => {
         "Rename",
         "Regenerate title",
         "---",
+        "Chat width, Standard",
         "Customize actions",
         "---",
         "Unarchive",
@@ -490,6 +493,7 @@ describe.each(SURFACES)("thread actions on the $name", (surface) => {
         "Rename",
         "Regenerate title",
         "---",
+        "Chat width, Standard",
         "Customize actions",
         "---",
         "Unarchive",
@@ -512,6 +516,7 @@ describe.each(SURFACES)("thread actions on the $name", (surface) => {
         "Rename",
         "Regenerate title",
         "---",
+        "Chat width, Standard",
         "Customize actions",
         "---",
         "Archive",
@@ -528,6 +533,7 @@ describe.each(SURFACES)("thread actions on the $name", (surface) => {
         "Rename",
         "Regenerate title",
         "---",
+        "Chat width, Standard",
         "Customize actions",
         "---",
         "Archive",
@@ -554,6 +560,7 @@ describe.each(SURFACES)("thread actions on the $name", (surface) => {
         "Regenerate title",
         "Move to section",
         "---",
+        "Chat width, Standard",
         "Customize actions",
         "---",
         "Archive",
@@ -572,6 +579,7 @@ describe.each(SURFACES)("thread actions on the $name", (surface) => {
         "Regenerate title",
         "Move to section",
         "---",
+        "Chat width, Standard",
         "Customize actions",
         "---",
         "Archive",
@@ -599,6 +607,7 @@ describe.each(SURFACES)("thread actions on the $name", (surface) => {
         "Regenerate title",
         "Move to section",
         "---",
+        "Chat width, Standard",
         "Customize actions",
         "---",
         "Archive",
@@ -617,6 +626,7 @@ describe.each(SURFACES)("thread actions on the $name", (surface) => {
         "Regenerate title",
         "Move to section",
         "---",
+        "Chat width, Standard",
         "Customize actions",
         "---",
         "Archive",
@@ -643,6 +653,7 @@ describe.each(SURFACES)("thread actions on the $name", (surface) => {
         "Regenerate title",
         "Move to section",
         "---",
+        "Chat width, Standard",
         "Customize actions",
         "---",
         "Archive",
@@ -661,6 +672,7 @@ describe.each(SURFACES)("thread actions on the $name", (surface) => {
         "Regenerate title",
         "Move to section",
         "---",
+        "Chat width, Standard",
         "Customize actions",
         "---",
         "Archive",
@@ -724,6 +736,29 @@ describe.each(SURFACES)("thread actions on the $name", (surface) => {
       );
     },
   );
+
+  it("offers one shared width selector and marks the current choice", async () => {
+    renderSurface(surface, { thread: baseThread });
+    await surface.open();
+    const trigger = await screen.findByRole("menuitem", {
+      name: "Chat width, Standard",
+    });
+    if (surface.compact) fireEvent.click(trigger);
+    else fireEvent.keyDown(trigger, { key: "ArrowRight" });
+    expect(
+      (await screen.findByRole("menuitem", { name: "Standard" })).getAttribute(
+        "aria-current",
+      ),
+    ).toBe("true");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Wide" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("menuitem", { name: "Wide" })).toBeNull(),
+    );
+    await surface.open();
+    expect(
+      await screen.findByRole("menuitem", { name: "Chat width, Wide" }),
+    ).not.toBeNull();
+  });
 
   it("keeps a submenu row's detail out of sight but in its accessible name", async () => {
     renderSurface(
