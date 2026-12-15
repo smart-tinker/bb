@@ -880,6 +880,7 @@ export function AppearanceSettingsSection({
                   size="sm"
                   className={SETTINGS_DROPDOWN_TRIGGER_CLASS}
                   aria-label="Chat width"
+                  aria-description={chatWidths[chatWidth].label}
                 >
                   {chatWidths[chatWidth].label}
                   <Icon
@@ -892,6 +893,8 @@ export function AppearanceSettingsSection({
                 {chatWidthOptions.map((option) => (
                   <DropdownMenuItem
                     key={option}
+                    role="menuitemradio"
+                    aria-checked={chatWidth === option}
                     onSelect={() => setChatWidth(option)}
                   >
                     {chatWidths[option].label}

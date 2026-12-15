@@ -83,6 +83,17 @@ it("applies a new chat width from Appearance", async () => {
   const trigger = screen.getByRole("button", { name: "Chat width" });
   expect(trigger.textContent).toBe("Standard");
   fireEvent.pointerDown(trigger, { button: 0 });
-  fireEvent.click(await screen.findByRole("menuitem", { name: "Wide" }));
+  expect(
+    await screen.findByRole("menuitemradio", {
+      name: "Standard",
+      checked: true,
+    }),
+  ).not.toBeNull();
+  fireEvent.click(screen.getByRole("menuitemradio", { name: "Wide" }));
   expect(trigger.textContent).toBe("Wide");
+  expect(trigger.getAttribute("aria-description")).toBe("Wide");
+  fireEvent.pointerDown(trigger, { button: 0 });
+  expect(
+    await screen.findByRole("menuitemradio", { name: "Wide", checked: true }),
+  ).not.toBeNull();
 });
